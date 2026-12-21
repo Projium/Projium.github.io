@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projium: open-source apps, bots and blockchain tools</title>
+<meta name="description" content="Projium builds apps, bots, blockchain projects and networking tools. Open source and built in public.">
+<meta name="theme-color" content="#0f172a">
+<meta property="og:title" content="Projium">
+<meta property="og:description" content="Apps, bots, blockchain projects and networking tools. Open source and built in public.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Cg transform='scale%28.0625%29 translate%28-33 -8%29'%3E%3Cpath fill='%23fff' fill-rule='evenodd' d='M340 260H560A190 190 0 0 1 560 640H470V780H340Z M470 390H560A60 60 0 0 1 560 510H470Z'/%3E%3Crect x='500' y='670' width='110' height='110' rx='14' fill='%23fb7185'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+  :root {
+    --midnight: #0f172a;
+    --indigo: #312e81;
+    --lavender: #c7d2fe;
+    --paper: #ffffff;
+    --muted: #a5b4d4;
+    --amber: #fbbf24;
+    --coral: #fb7185;
+    --line: rgba(199, 210, 254, .2);
+    --sans: "Bricolage Grotesque", ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--midnight); color: var(--paper); font-family: var(--sans); font-size: 1.0625rem; line-height: 1.6; }
+  a { color: var(--lavender); text-underline-offset: .2em; }
+  a:hover { color: var(--paper); }
+  :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+  .wrap { width: min(100% - 2.5rem, 62rem); margin-inline: auto; }
+
+  /* hero: the avatar's navy-to-indigo gradient, full width */
+  .hero { background: linear-gradient(135deg, var(--midnight) 0%, var(--indigo) 100%); padding-block: clamp(2.5rem, 8vw, 6rem); }
+  .hero .wrap { display: grid; gap: 2rem 4rem; align-items: center; grid-template-columns: 1fr; }
+  .mark { width: clamp(9rem, 38vw, 15rem); height: auto; display: block; overflow: visible; }
+  h1 { margin: 0; font-size: clamp(3.25rem, 11vw, 7rem); line-height: .95; font-weight: 800; letter-spacing: -.035em; }
+  .lead { margin: 1.25rem 0 0; max-width: 32rem; font-size: clamp(1.15rem, 2.6vw, 1.4rem); line-height: 1.45; color: var(--lavender); }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+  .btn { display: inline-block; padding: .8rem 1.3rem; border-radius: 8px; font-weight: 700; text-decoration: none; border: 2px solid transparent; }
+  .btn.primary { background: linear-gradient(135deg, var(--amber), var(--coral)); color: var(--midnight); }
+  .btn.primary:hover { color: var(--midnight); filter: brightness(1.06); }
+  .btn.secondary { border-color: var(--lavender); color: var(--paper); }
+  .btn.secondary:hover { background: rgba(199, 210, 254, .14); }
+
+  /* the one moment of motion: the block lands once */
+  .block { animation: land .9s cubic-bezier(.2, .8, .2, 1) .3s both; }
+  @keyframes land { from { transform: translateY(-160px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .block { animation: none; } }
+
+  section { padding-block: clamp(2.5rem, 7vw, 4.5rem); }
+  section + section { border-top: 1px solid var(--line); }
+  h2 { margin: 0 0 .75rem; font-size: clamp(1.7rem, 4vw, 2.25rem); line-height: 1.15; letter-spacing: -.02em; font-weight: 700; }
+  p { margin: 0 0 1rem; max-width: 38rem; }
+  .muted { color: var(--muted); }
+
+  .give { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin: 1.5rem 0 2rem; }
+  .addresses { list-style: none; margin: 1rem 0 0; padding: 0; }
+  .addresses li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+  .addresses li:last-child { border-bottom: 1px solid var(--line); }
+  .coin { flex: 0 0 15rem; max-width: 100%; font-weight: 600; }
+  code { flex: 1 1 18rem; min-width: 0; font-family: var(--mono); font-size: .95rem; overflow-wrap: anywhere; user-select: all; color: var(--lavender); }
+  .copy { font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer; padding: .45rem 1rem; border-radius: 8px; border: 2px solid var(--lavender); background: transparent; color: var(--paper); min-width: 5.5rem; }
+  .copy:hover { background: rgba(199, 210, 254, .14); }
+  .copy.done { border-color: var(--amber); color: var(--amber); }
+  .note { margin-top: 1.5rem; padding-left: 1rem; border-left: 3px solid var(--amber); }
+  .repos { list-style: none; margin: 1rem 0 0; padding: 0; }
+  .repo { padding: 1rem 0; border-top: 1px solid var(--line); }
+  .repo:last-child { border-bottom: 1px solid var(--line); }
+  .repo-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; }
+  .repo-name { font-size: 1.25rem; font-weight: 700; color: var(--paper); overflow-wrap: anywhere; }
+  a.repo-name:hover { color: var(--amber); }
+  .tag { font-family: var(--mono); font-size: .9rem; color: var(--amber); overflow-wrap: anywhere; }
+  .repo-desc { margin: .35rem 0 0; }
+  .meta { margin: .25rem 0 0; color: var(--muted); font-size: .95rem; }
+  footer { border-top: 1px solid var(--line); padding-block: 2rem; color: var(--muted); font-size: .95rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: space-between; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (min-width: 52rem) {
+    .hero .wrap { grid-template-columns: auto 1fr; }
+  }
+  .post { margin: .75rem 0 0; padding: .85rem 1rem; border-left: 3px solid var(--coral); background: rgba(199, 210, 254, .07); border-radius: 0 8px 8px 0; max-width: 38rem; }
+  .post .from { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; font-size: .9rem; color: var(--muted); margin: 0 0 .35rem; }
+  .post .from b { color: var(--coral); font-weight: 700; letter-spacing: .02em; }
+  .post p { margin: 0 0 .35rem; max-width: none; }
+  .post a.more { font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <svg class="mark" viewBox="320 240 450 560" role="img" aria-label="Projium logo: the letter P with a small block under its stem">
+      <path fill="#ffffff" fill-rule="evenodd" d="M340 260H560A190 190 0 0 1 560 640H470V780H340Z M470 390H560A60 60 0 0 1 560 510H470Z"/>
+      <rect class="block" x="500" y="670" width="110" height="110" rx="14" fill="#fb7185"/>
+    </svg>
+    <div>
+      <h1>Projium</h1>
+      <p class="lead">Apps, bots, blockchain projects and networking tools. Open source and built in public.</p>
+      <div class="actions">
+        <a class="btn primary" href="https://t.me/Projium">Join the Telegram channel</a>
+        <a class="btn secondary" href="https://github.com/Projium">See the code on GitHub</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <h2>What we build</h2>
+      <p>Small, useful tools you can read, run and change. New repositories appear on <a href="https://github.com/Projium?tab=repositories">GitHub</a> and are announced first in the <a href="https://t.me/Projium">Telegram channel</a>.</p>
+      <p class="muted">Contributions, issues, pull requests and stars are always welcome.</p>
+    </div>
+  </section>
+
+  <section id="latest">
+    <div class="wrap">
+      <h2>Latest from GitHub</h2>
+      <p>The most recently active public repositories and their newest releases, straight from GitHub.</p>
+      <p id="repos-note" class="muted" role="status" aria-live="polite"></p>
+      <ul id="repos" class="repos"></ul>
+      <noscript><p class="muted">Turn on JavaScript to see the list here, or open GitHub directly.</p></noscript>
+      <p><a href="https://github.com/Projium?tab=repositories">All repositories on GitHub</a></p>
+    </div>
+  </section>
+
+  <section id="support">
+    <div class="wrap">
+      <h2>Support Projium</h2>
+      <p>Everything here is free and open source. If it helps you, you can support the work.</p>
+      <div class="give">
+        <a class="btn primary" href="https://nowpayments.io/donation/Projium">Donate with NOWPayments</a>
+        <span class="muted">Minimum about 9 USDT.</span>
+      </div>
+      <p>For smaller amounts, send directly to one of these addresses.</p>
+      <ul class="addresses">
+        <li>
+          <span class="coin">Bitcoin (BTC)</span>
+          <code>bc1qfpun67tae60nqs4008k60ufem49s5ddqwayzj3</code>
+          <button type="button" class="copy" data-copy="bc1qfpun67tae60nqs4008k60ufem49s5ddqwayzj3" data-label="Bitcoin" aria-label="Copy Bitcoin address">Copy</button>
+        </li>
+        <li>
+          <span class="coin">Ethereum, USDT and USDC (ERC-20)</span>
+          <code>0xbf43954800Cc10729dab3Fbe07918A194BFaA90A</code>
+          <button type="button" class="copy" data-copy="0xbf43954800Cc10729dab3Fbe07918A194BFaA90A" data-label="Ethereum" aria-label="Copy Ethereum address">Copy</button>
+        </li>
+        <li>
+          <span class="coin">USDT on TRON (TRC-20)</span>
+          <code>TXVHSupJh95eB9qnnbGN2h8vBufLNxbACw</code>
+          <button type="button" class="copy" data-copy="TXVHSupJh95eB9qnnbGN2h8vBufLNxbACw" data-label="TRON" aria-label="Copy TRON address">Copy</button>
+        </li>
+        <li>
+          <span class="coin">TON</span>
+          <code>UQCliaQcNfDFPfOKvn6trCyhL7Wu59ZM3BEdNhnafli58Pi3</code>
+          <button type="button" class="copy" data-copy="UQCliaQcNfDFPfOKvn6trCyhL7Wu59ZM3BEdNhnafli58Pi3" data-label="TON" aria-label="Copy TON address">Copy</button>
+        </li>
+      </ul>
+      <p class="note">Check the network before you send. The same addresses are on <a href="https://github.com/Projium">github.com/Projium</a> and in the <a href="https://t.me/Projium">Telegram channel</a>: compare them first.</p>
+      <p class="sr" role="status" aria-live="polite" id="copy-status"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Projium. Open source, built in public.</span>
+    <span><a href="https://t.me/Projium">Telegram</a> and <a href="https://github.com/Projium">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var status = document.getElementById("copy-status");
+  function fallbackCopy(text) {
+    var t = document.createElement("textarea");
+    t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(t);
+    return ok;
+  }
+  document.querySelectorAll("[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = btn.getAttribute("data-copy"), label = btn.getAttribute("data-label");
+      function done(ok) {
+        status.textContent = ok ? "Copied the " + label + " address." : "Could not copy. Select the address and copy it.";
+        if (!ok) return;
+        btn.textContent = "Copied"; btn.classList.add("done");
+        setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("done"); }, 1800);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+      } else { done(fallbackCopy(text)); }
+    });
+  });
+})();
+</script>
+<script>
+(function () {
+  var OWNER = "Projium";
+  var SKIP = ["projium", "projium.github.io", ".github"]; // the profile and the site itself are not projects
+  var KEY = "projium:github:v1", TTL = 10 * 60 * 1000, MAX = 6;
+  var HEADERS = { Accept: "application/vnd.github+json" };
+  var list = document.getElementById("repos"), note = document.getElementById("repos-note");
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function safeUrl(u) { return typeof u === "string" && u.indexOf("https://github.com/") === 0 ? u : null; }
+  function fmt(d) { try { return new Date(d).toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" }); } catch (e) { return ""; } }
+
+  var posts = {};
+  function safeTg(u) { return typeof u === "string" && u.indexOf("https://t.me/") === 0 ? u : null; }
+
+  function render(repos) {
+    list.textContent = "";
+    if (!repos.length) { note.textContent = "No public repositories yet. The first ones appear here as soon as they are published."; return; }
+    note.textContent = "";
+    repos.forEach(function (r) {
+      var li = el("li", "repo"), head = el("div", "repo-head"), url = safeUrl(r.url);
+      var name = el(url ? "a" : "span", "repo-name", r.name);
+      if (url) name.setAttribute("href", url);
+      head.appendChild(name);
+      if (r.release) {
+        var rurl = safeUrl(r.release.url), label = "Release " + r.release.name + (r.release.date ? ", " + fmt(r.release.date) : "");
+        var tag = el(rurl ? "a" : "span", "tag", label);
+        if (rurl) tag.setAttribute("href", rurl);
+        head.appendChild(tag);
+      }
+      li.appendChild(head);
+      if (r.description) li.appendChild(el("p", "repo-desc", r.description));
+      var meta = [r.language, r.stars ? r.stars + (r.stars === 1 ? " star" : " stars") : "", r.pushed ? "updated " + fmt(r.pushed) : ""].filter(Boolean).join(", ");
+      if (meta) li.appendChild(el("p", "meta", meta));
+      var po = posts[String(r.name).toLowerCase()], purl = po && safeTg(po.url);
+      if (po && purl && po.text) {
+        var box = el("div", "post"), from = el("p", "from");
+        from.appendChild(el("b", null, "From the Telegram channel"));
+        if (po.date) from.appendChild(el("span", null, fmt(po.date)));
+        box.appendChild(from);
+        box.appendChild(el("p", null, po.text));
+        var more = el("a", "more", "Read on Telegram"); more.setAttribute("href", purl);
+        box.appendChild(more);
+        li.appendChild(box);
+      }
+      list.appendChild(li);
+    });
+  }
+
+  function fail() { list.textContent = ""; note.textContent = "Could not load the repositories from GitHub right now. Try again in a few minutes, or open GitHub directly."; }
+
+  function load() {
+    return fetch("https://api.github.com/users/" + OWNER + "/repos?sort=pushed&type=owner&per_page=20", { headers: HEADERS })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (all) {
+        if (!Array.isArray(all)) throw new Error("unexpected answer");
+        var repos = all.filter(function (r) { return r && !r.fork && SKIP.indexOf(String(r.name).toLowerCase()) < 0; }).slice(0, MAX);
+        return Promise.all(repos.map(function (r) {
+          return fetch("https://api.github.com/repos/" + OWNER + "/" + encodeURIComponent(r.name) + "/releases?per_page=1", { headers: HEADERS })
+            .then(function (x) { return x.ok ? x.json() : []; })
+            .catch(function () { return []; })
+            .then(function (rel) {
+              var a = Array.isArray(rel) && rel[0] && !rel[0].draft ? rel[0] : null;
+              return { name: r.name, url: r.html_url, description: r.description, language: r.language, stars: r.stargazers_count, pushed: r.pushed_at,
+                release: a ? { name: a.name || a.tag_name, url: a.html_url, date: a.published_at } : null };
+            });
+        }));
+      });
+  }
+
+  function loadPosts() {
+    return fetch("posts.json", { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (j) { if (j && j.posts && typeof j.posts === "object") posts = j.posts; })
+      .catch(function () { /* no channel posts: the list still works */ });
+  }
+
+  var cached = null;
+  try { cached = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) { cached = null; }
+  if (cached && Array.isArray(cached.data) && Date.now() - cached.t < TTL) { loadPosts().then(function () { render(cached.data); }); return; }
+  note.textContent = "Loading from GitHub...";
+  Promise.all([load(), loadPosts()]).then(function (res) {
+    var data = res[0];
+    try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), data: data })); } catch (e) { /* storage blocked: fine */ }
+    render(data);
+  }, fail);
+})();
+</script>
+</body>
+</html>
