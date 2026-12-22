@@ -90,6 +90,34 @@
   .post .from b { color: var(--coral); font-weight: 700; letter-spacing: .02em; }
   .post p { margin: 0 0 .35rem; max-width: none; }
   .post a.more { font-weight: 600; }
+  .cards { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: 1.25rem; align-items: start; }
+  .card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: rgba(199,210,254,.05); }
+  .shot { aspect-ratio: 16/10; background: #0b1224; border-bottom: 1px solid var(--line); overflow: hidden; }
+  .shot { display: flex; align-items: center; justify-content: center; }
+  .shot img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .cards + p { margin-top: 1.5rem; }
+  .card-body { padding: 1.1rem 1.2rem 1.2rem; display: flex; flex-direction: column; gap: .5rem; flex: 1; }
+  .card h3 { margin: 0; font-size: 1.35rem; display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; }
+  .card h3 a { color: var(--paper); text-decoration: none; }
+  .card h3 a:hover { color: var(--amber); }
+  .card .tag { font-size: .8rem; font-weight: 600; color: var(--amber); border: 1px solid var(--amber); border-radius: 999px; padding: .05rem .6rem; text-decoration: none; }
+  .card p { margin: 0; max-width: none; }
+  .card .meta { color: var(--muted); font-size: .92rem; }
+  .card .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: auto; padding-top: .6rem; }
+  .card .btn { padding: .55rem 1.1rem; font-size: .95rem; }
+  .card .post { margin: .35rem 0 0; padding: .7rem .9rem; border-left: 3px solid var(--coral); background: rgba(199,210,254,.07); border-radius: 0 8px 8px 0; }
+  .card .post .from { display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .85rem; color: var(--muted); margin: 0 0 .3rem; }
+  .card .post .from b { color: var(--coral); }
+  .card .post a.more { font-weight: 600; font-size: .95rem; }
+  .card .shot:has(.noimg) { display: none; }
+  .noimg { display: grid; place-items: center; height: 100%; color: var(--muted); font-family: var(--mono); font-size: .85rem; }
+  .more-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin: 1.5rem 0 0; }
+  .more-row[hidden], .more-row [hidden] { display: none !important; }
+  .more-row { justify-content: center; }
+  .more-row .btn { cursor: pointer; font: inherit; font-weight: 700; background: transparent; color: var(--paper); }
+  .more-row .btn:hover { background: rgba(199, 210, 254, .14); }
+  .more-row .btn:disabled { opacity: .6; cursor: default; }
+  .all-link { text-align: center; margin: 1.25rem auto 0; max-width: none; }
 </style>
 </head>
 <body>
@@ -106,6 +134,7 @@
       <div class="actions">
         <a class="btn primary" href="https://t.me/Projium">Join the Telegram channel</a>
         <a class="btn secondary" href="https://github.com/Projium">See the code on GitHub</a>
+        <a class="btn secondary" href="#support">Donate</a>
       </div>
     </div>
   </div>
@@ -123,11 +152,12 @@
   <section id="latest">
     <div class="wrap">
       <h2>Latest from GitHub</h2>
-      <p>The most recently active public repositories and their newest releases, straight from GitHub.</p>
+      <p>The most recently active public repositories, straight from GitHub. Releases, screenshots and channel posts show up here on their own.</p>
       <p id="repos-note" class="muted" role="status" aria-live="polite"></p>
-      <ul id="repos" class="repos"></ul>
+      <ul id="repos" class="cards"></ul>
+      <div class="more-row" id="more-row" hidden><button type="button" class="btn secondary" id="more">Show more</button><span class="muted" id="count" role="status" aria-live="polite"></span></div>
       <noscript><p class="muted">Turn on JavaScript to see the list here, or open GitHub directly.</p></noscript>
-      <p><a href="https://github.com/Projium?tab=repositories">All repositories on GitHub</a></p>
+      <p class="all-link"><a href="https://github.com/Projium?tab=repositories">All repositories on GitHub</a></p>
     </div>
   </section>
 
@@ -171,7 +201,7 @@
 <footer>
   <div class="wrap">
     <span>Projium. Open source, built in public.</span>
-    <span><a href="https://t.me/Projium">Telegram</a> and <a href="https://github.com/Projium">GitHub</a></span>
+    <span><a href="https://t.me/Projium">Telegram</a>, <a href="https://github.com/Projium">GitHub</a> and <a href="mailto:projium@senthy.com">projium@senthy.com</a></span>
   </div>
 </footer>
 
@@ -207,69 +237,118 @@
 (function () {
   var OWNER = "Projium";
   var SKIP = ["projium", "projium.github.io", ".github"]; // the profile and the site itself are not projects
-  var KEY = "projium:github:v1", TTL = 10 * 60 * 1000, MAX = 6;
+  var KEY = "projium:github:v2", TTL = 10 * 60 * 1000, STEP = 6;
   var HEADERS = { Accept: "application/vnd.github+json" };
   var list = document.getElementById("repos"), note = document.getElementById("repos-note");
+  var moreRow = document.getElementById("more-row"), moreBtn = document.getElementById("more"), count = document.getElementById("count");
+  var posts = {}, repos = [], shown = 0, busy = false;
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function safeUrl(u) { return typeof u === "string" && u.indexOf("https://github.com/") === 0 ? u : null; }
+  function safeTg(u) { return typeof u === "string" && u.indexOf("https://t.me/") === 0 ? u : null; }
   function fmt(d) { try { return new Date(d).toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" }); } catch (e) { return ""; } }
 
-  var posts = {};
-  function safeTg(u) { return typeof u === "string" && u.indexOf("https://t.me/") === 0 ? u : null; }
+  // The picture area takes the colour of the screenshot's corner, so empty bars blend in.
+  function shot(r) {
+    var box = el("div", "shot"), img = new Image();
+    img.alt = "Screenshot of " + r.name;
+    img.loading = "lazy";
+    img.crossOrigin = "anonymous";
+    img.onload = function () {
+      try {
+        var cv = document.createElement("canvas"); cv.width = cv.height = 1;
+        var x = cv.getContext("2d"); x.drawImage(img, 2, 2, 4, 4, 0, 0, 1, 1);
+        var d = x.getImageData(0, 0, 1, 1).data; box.style.background = "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";
+      } catch (e) { /* colour not readable: keep the default */ }
+    };
+    img.onerror = function () {
+      if (!img.getAttribute("data-retry")) { img.setAttribute("data-retry", "1"); img.removeAttribute("crossorigin"); img.src = img.src; return; } // retry without colour sampling
+      if (box.parentNode) box.parentNode.removeChild(box); // no screenshot: the card is text only
+    };
+    img.src = "https://raw.githubusercontent.com/" + OWNER + "/" + encodeURIComponent(r.name) + "/" + encodeURIComponent(r.branch || "main") + "/docs/screenshot.png";
+    box.appendChild(img);
+    return box;
+  }
 
-  function render(repos) {
-    list.textContent = "";
-    if (!repos.length) { note.textContent = "No public repositories yet. The first ones appear here as soon as they are published."; return; }
-    note.textContent = "";
-    repos.forEach(function (r) {
-      var li = el("li", "repo"), head = el("div", "repo-head"), url = safeUrl(r.url);
-      var name = el(url ? "a" : "span", "repo-name", r.name);
-      if (url) name.setAttribute("href", url);
-      head.appendChild(name);
-      if (r.release) {
-        var rurl = safeUrl(r.release.url), label = "Release " + r.release.name + (r.release.date ? ", " + fmt(r.release.date) : "");
-        var tag = el(rurl ? "a" : "span", "tag", label);
-        if (rurl) tag.setAttribute("href", rurl);
-        head.appendChild(tag);
-      }
-      li.appendChild(head);
-      if (r.description) li.appendChild(el("p", "repo-desc", r.description));
-      var meta = [r.language, r.stars ? r.stars + (r.stars === 1 ? " star" : " stars") : "", r.pushed ? "updated " + fmt(r.pushed) : ""].filter(Boolean).join(", ");
-      if (meta) li.appendChild(el("p", "meta", meta));
-      var po = posts[String(r.name).toLowerCase()], purl = po && safeTg(po.url);
-      if (po && purl && po.text) {
-        var box = el("div", "post"), from = el("p", "from");
-        from.appendChild(el("b", null, "From the Telegram channel"));
-        if (po.date) from.appendChild(el("span", null, fmt(po.date)));
-        box.appendChild(from);
-        box.appendChild(el("p", null, po.text));
-        var more = el("a", "more", "Read on Telegram"); more.setAttribute("href", purl);
-        box.appendChild(more);
-        li.appendChild(box);
-      }
-      list.appendChild(li);
+  function card(r) {
+    var li = el("li", "card"), url = safeUrl(r.url);
+    li.appendChild(shot(r));
+    var body = el("div", "card-body"), h = el("h3");
+    var name = el(url ? "a" : "span", null, r.name); if (url) name.setAttribute("href", url);
+    h.appendChild(name);
+    if (r.release) {
+      var rurl = safeUrl(r.release.url), tag = el(rurl ? "a" : "span", "tag", r.release.name);
+      if (rurl) { tag.setAttribute("href", rurl); tag.setAttribute("title", "Release" + (r.release.date ? ", " + fmt(r.release.date) : "")); }
+      h.appendChild(tag);
+    }
+    body.appendChild(h);
+    if (r.description) body.appendChild(el("p", null, r.description));
+    var meta = [r.language, r.stars ? r.stars + (r.stars === 1 ? " star" : " stars") : "", r.pushed ? "updated " + fmt(r.pushed) : ""].filter(Boolean).join(", ");
+    if (meta) body.appendChild(el("p", "meta", meta));
+    var po = posts[String(r.name).toLowerCase()], purl = po && safeTg(po.url);
+    if (po && purl && po.text) {
+      var box = el("div", "post"), from = el("p", "from");
+      from.appendChild(el("b", null, "From the Telegram channel"));
+      if (po.date) from.appendChild(el("span", null, fmt(po.date)));
+      box.appendChild(from);
+      box.appendChild(el("p", null, po.text));
+      var more = el("a", "more", "Read on Telegram"); more.setAttribute("href", purl);
+      box.appendChild(more);
+      body.appendChild(box);
+    }
+    var act = el("div", "actions");
+    if (r.release && r.release.assets && safeUrl(r.release.url)) { var dl = el("a", "btn primary", "Download"); dl.setAttribute("href", r.release.url); act.appendChild(dl); }
+    if (url) { var gh = el("a", "btn secondary", "GitHub"); gh.setAttribute("href", url); act.appendChild(gh); }
+    body.appendChild(act);
+    li.appendChild(body);
+    return li;
+  }
+
+  function fillRelease(r) {
+    if (r.release !== undefined) return Promise.resolve();
+    return fetch("https://api.github.com/repos/" + OWNER + "/" + encodeURIComponent(r.name) + "/releases?per_page=1", { headers: HEADERS })
+      .then(function (x) { return x.ok ? x.json() : []; })
+      .catch(function () { return []; })
+      .then(function (rel) {
+        var a = Array.isArray(rel) && rel[0] && !rel[0].draft ? rel[0] : null;
+        r.release = a ? { name: a.name || a.tag_name, url: a.html_url, date: a.published_at, assets: Array.isArray(a.assets) && a.assets.length > 0 } : null;
+      });
+  }
+
+  function save() { try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), data: repos })); } catch (e) { /* storage blocked: fine */ } }
+
+  function showMore() {
+    if (busy) return;
+    busy = true; moreBtn.disabled = true;
+    var batch = repos.slice(shown, shown + STEP);
+    Promise.all(batch.map(fillRelease)).then(function () {
+      batch.forEach(function (r) { list.appendChild(card(r)); });
+      shown += batch.length; busy = false; moreBtn.disabled = false;
+      var left = repos.length - shown;
+      moreRow.hidden = repos.length <= STEP;
+      moreBtn.hidden = left <= 0;
+      count.textContent = "Showing " + shown + " of " + repos.length;
+      save();
     });
   }
 
-  function fail() { list.textContent = ""; note.textContent = "Could not load the repositories from GitHub right now. Try again in a few minutes, or open GitHub directly."; }
+  function start(data) {
+    repos = data; shown = 0; list.textContent = "";
+    if (!repos.length) { note.textContent = "No public repositories yet. The first ones appear here as soon as they are published."; return; }
+    note.textContent = "";
+    showMore();
+  }
+
+  function fail() { list.textContent = ""; moreRow.hidden = true; note.textContent = "Could not load the repositories from GitHub right now. Try again in a few minutes, or open GitHub directly."; }
 
   function load() {
-    return fetch("https://api.github.com/users/" + OWNER + "/repos?sort=pushed&type=owner&per_page=20", { headers: HEADERS })
+    return fetch("https://api.github.com/users/" + OWNER + "/repos?sort=pushed&type=owner&per_page=100", { headers: HEADERS })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (all) {
         if (!Array.isArray(all)) throw new Error("unexpected answer");
-        var repos = all.filter(function (r) { return r && !r.fork && SKIP.indexOf(String(r.name).toLowerCase()) < 0; }).slice(0, MAX);
-        return Promise.all(repos.map(function (r) {
-          return fetch("https://api.github.com/repos/" + OWNER + "/" + encodeURIComponent(r.name) + "/releases?per_page=1", { headers: HEADERS })
-            .then(function (x) { return x.ok ? x.json() : []; })
-            .catch(function () { return []; })
-            .then(function (rel) {
-              var a = Array.isArray(rel) && rel[0] && !rel[0].draft ? rel[0] : null;
-              return { name: r.name, url: r.html_url, description: r.description, language: r.language, stars: r.stargazers_count, pushed: r.pushed_at,
-                release: a ? { name: a.name || a.tag_name, url: a.html_url, date: a.published_at } : null };
-            });
-        }));
+        return all.filter(function (r) { return r && !r.fork && !r.archived && SKIP.indexOf(String(r.name).toLowerCase()) < 0; }).map(function (r) {
+          return { name: r.name, url: r.html_url, description: r.description, language: r.language, stars: r.stargazers_count, pushed: r.pushed_at, branch: r.default_branch };
+        });
       });
   }
 
@@ -280,15 +359,13 @@
       .catch(function () { /* no channel posts: the list still works */ });
   }
 
+  moreBtn.addEventListener("click", showMore);
+
   var cached = null;
   try { cached = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) { cached = null; }
-  if (cached && Array.isArray(cached.data) && Date.now() - cached.t < TTL) { loadPosts().then(function () { render(cached.data); }); return; }
+  if (cached && Array.isArray(cached.data) && Date.now() - cached.t < TTL) { loadPosts().then(function () { start(cached.data); }); return; }
   note.textContent = "Loading from GitHub...";
-  Promise.all([load(), loadPosts()]).then(function (res) {
-    var data = res[0];
-    try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), data: data })); } catch (e) { /* storage blocked: fine */ }
-    render(data);
-  }, fail);
+  Promise.all([load(), loadPosts()]).then(function (res) { start(res[0]); }, fail);
 })();
 </script>
 </body>
