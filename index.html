@@ -90,26 +90,37 @@
   .post .from b { color: var(--coral); font-weight: 700; letter-spacing: .02em; }
   .post p { margin: 0 0 .35rem; max-width: none; }
   .post a.more { font-weight: 600; }
-  .cards { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: 1.25rem; align-items: start; }
+  .cards { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr)); gap: 1.25rem; align-items: start; }
   .card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: rgba(199,210,254,.05); }
-  .shot { aspect-ratio: 16/10; background: #0b1224; border-bottom: 1px solid var(--line); overflow: hidden; }
-  .shot { display: flex; align-items: center; justify-content: center; }
-  .shot img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .own { display: grid; grid-template-columns: minmax(0, 1fr) 9.5rem; gap: 1.1rem; padding: 1.3rem 1.3rem 1rem; align-items: start; }
+  .own .big { margin: 0; font-size: 1.15rem; color: var(--muted); font-weight: 500; }
+  .own .big a { color: inherit; text-decoration: none; }
+  .own .big b { display: block; color: var(--paper); font-size: 1.9rem; line-height: 1.1; margin-top: .15rem; overflow-wrap: anywhere; }
+  .own .big a:hover b { color: var(--amber); }
+  .own .desc { margin: .6rem 0 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; }
+  .own .stats { display: flex; flex-wrap: wrap; gap: .3rem 1rem; color: var(--muted); font-size: .92rem; margin: .7rem 0 0; }
+  .own .st { display: inline-flex; align-items: center; gap: .3rem; }
+  .own .st:first-child { flex-basis: 100%; }
+  .own .st:nth-child(1) svg { color: #a5b4fc; }
+  .own .st:nth-child(2) svg { color: #ff8a65; }
+  .own .st:nth-child(3) svg { color: #fbbf24; fill: rgba(251, 191, 36, .25); }
+  .own .st:nth-child(4) svg { color: #38bdf8; }
+  .th { width: 9.5rem; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+  .th img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .th.logo img { padding: .9rem; box-sizing: border-box; }
+  .card .actions .tag { align-self: center; white-space: nowrap; }
+  .own + .card-body { padding-top: 0; }
+  @media (max-width: 26rem) { .own { grid-template-columns: minmax(0, 1fr) 6.5rem; } .th { width: 6.5rem; } }
   .cards + p { margin-top: 1.5rem; }
   .card-body { padding: 1.1rem 1.2rem 1.2rem; display: flex; flex-direction: column; gap: .5rem; flex: 1; }
-  .card h3 { margin: 0; font-size: 1.35rem; display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; }
-  .card h3 a { color: var(--paper); text-decoration: none; }
-  .card h3 a:hover { color: var(--amber); }
   .card .tag { font-size: .8rem; font-weight: 600; color: var(--amber); border: 1px solid var(--amber); border-radius: 999px; padding: .05rem .6rem; text-decoration: none; }
   .card p { margin: 0; max-width: none; }
-  .card .meta { color: var(--muted); font-size: .92rem; }
   .card .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: auto; padding-top: .6rem; }
   .card .btn { padding: .55rem 1.1rem; font-size: .95rem; }
   .card .post { margin: .35rem 0 0; padding: .7rem .9rem; border-left: 3px solid var(--coral); background: rgba(199,210,254,.07); border-radius: 0 8px 8px 0; }
   .card .post .from { display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .85rem; color: var(--muted); margin: 0 0 .3rem; }
   .card .post .from b { color: var(--coral); }
   .card .post a.more { font-weight: 600; font-size: .95rem; }
-  .card .shot:has(.noimg) { display: none; }
   .noimg { display: grid; place-items: center; height: 100%; color: var(--muted); font-family: var(--mono); font-size: .85rem; }
   .more-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin: 1.5rem 0 0; }
   .more-row[hidden], .more-row [hidden] { display: none !important; }
@@ -237,7 +248,7 @@
 (function () {
   var OWNER = "Projium";
   var SKIP = ["projium", "projium.github.io", ".github"]; // the profile and the site itself are not projects
-  var KEY = "projium:github:v2", TTL = 10 * 60 * 1000, STEP = 6;
+  var KEY = "projium:github:v3", TTL = 10 * 60 * 1000, STEP = 6;
   var HEADERS = { Accept: "application/vnd.github+json" };
   var list = document.getElementById("repos"), note = document.getElementById("repos-note");
   var moreRow = document.getElementById("more-row"), moreBtn = document.getElementById("more"), count = document.getElementById("count");
@@ -248,43 +259,74 @@
   function safeTg(u) { return typeof u === "string" && u.indexOf("https://t.me/") === 0 ? u : null; }
   function fmt(d) { try { return new Date(d).toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" }); } catch (e) { return ""; } }
 
-  // The picture area takes the colour of the screenshot's corner, so empty bars blend in.
-  function shot(r) {
-    var box = el("div", "shot"), img = new Image();
-    img.alt = "Screenshot of " + r.name;
-    img.loading = "lazy";
-    img.crossOrigin = "anonymous";
+  // Small inline icons for the stats row (static markup, no outside data).
+  var ICONS = [
+    '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.3 1.4"/></svg>',
+    '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg>',
+    '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.6l1.9 4 4.4.5-3.3 3 .9 4.3L8 11.1 4.1 13.4 5 9.1l-3.3-3 4.4-.5z"/></svg>',
+    '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="4" cy="3.5" r="1.6"/><circle cx="12" cy="3.5" r="1.6"/><circle cx="8" cy="12.5" r="1.6"/><path d="M4 5.1v1.4c0 1 .8 1.8 1.8 1.8h4.4c1 0 1.8-.8 1.8-1.8V5.1M8 8.3v2.6"/></svg>'
+  ];
+  // Projium logo (the same P as in the page header), used when a repository has no picture of its own.
+  var P_LOGO = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="300 220 490 600"><rect x="300" y="220" width="490" height="600" fill="#0f172a"/><path fill="#fff" fill-rule="evenodd" d="M340 260H560A190 190 0 0 1 560 640H470V780H340Z M470 390H560A60 60 0 0 1 560 510H470Z"/><rect x="500" y="670" width="110" height="110" rx="14" fill="#fb7185"/></svg>');
+
+  function num(n) { n = Number(n) || 0; return n >= 1000 ? (Math.round(n / 100) / 10) + "k" : String(n); }
+
+  // Picture order: docs/screenshot.png, then docs/logo.png, then the Projium logo.
+  // The frame takes the colour of the picture's corner (white if that corner is transparent).
+  function thumb(r) {
+    var box = el("div", "th"), img = new Image();
+    var base = "https://raw.githubusercontent.com/" + OWNER + "/" + encodeURIComponent(r.name) + "/" + encodeURIComponent(r.branch || "main") + "/docs/";
+    var files = ["screenshot.png", "logo.png"], step = 0, plain = false;
+    img.alt = ""; img.loading = "lazy";
+    function load() {
+      if (step >= files.length) { box.style.background = "#0f172a"; img.onerror = null; img.onload = null; img.alt = "Projium logo"; img.removeAttribute("crossorigin"); img.src = P_LOGO; return; }
+      if (!plain) img.crossOrigin = "anonymous"; else img.removeAttribute("crossorigin");
+      img.src = base + files[step];
+    }
     img.onload = function () {
+      if (step >= files.length) return;
+      img.alt = (step === 0 ? "Screenshot of " : "Logo of ") + r.name;
+      if (step === 1) box.classList.add("logo");
+      if (plain) return;
       try {
         var cv = document.createElement("canvas"); cv.width = cv.height = 1;
-        var x = cv.getContext("2d"); x.drawImage(img, 2, 2, 4, 4, 0, 0, 1, 1);
-        var d = x.getImageData(0, 0, 1, 1).data; box.style.background = "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";
-      } catch (e) { /* colour not readable: keep the default */ }
+        var x = cv.getContext("2d"); x.drawImage(img, 1, 1, 2, 2, 0, 0, 1, 1);
+        var d = x.getImageData(0, 0, 1, 1).data;
+        box.style.background = d[3] < 40 ? "#fff" : "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";
+      } catch (e) { /* colour not readable: keep white */ }
     };
     img.onerror = function () {
-      if (!img.getAttribute("data-retry")) { img.setAttribute("data-retry", "1"); img.removeAttribute("crossorigin"); img.src = img.src; return; } // retry without colour sampling
-      if (box.parentNode) box.parentNode.removeChild(box); // no screenshot: the card is text only
+      if (!plain) { plain = true; load(); return; }   // retry the same file without colour sampling
+      plain = false; step += 1; load();               // next picture, or the Projium logo
     };
-    img.src = "https://raw.githubusercontent.com/" + OWNER + "/" + encodeURIComponent(r.name) + "/" + encodeURIComponent(r.branch || "main") + "/docs/screenshot.png";
+    load();
     box.appendChild(img);
     return box;
   }
 
+  function stat(i, text, title) {
+    var sp = el("span", "st"); sp.insertAdjacentHTML("beforeend", ICONS[i]); sp.appendChild(document.createTextNode(" " + text));
+    if (title) sp.setAttribute("title", title);
+    return sp;
+  }
+
   function card(r) {
     var li = el("li", "card"), url = safeUrl(r.url);
-    li.appendChild(shot(r));
-    var body = el("div", "card-body"), h = el("h3");
-    var name = el(url ? "a" : "span", null, r.name); if (url) name.setAttribute("href", url);
-    h.appendChild(name);
-    if (r.release) {
-      var rurl = safeUrl(r.release.url), tag = el(rurl ? "a" : "span", "tag", r.release.name);
-      if (rurl) { tag.setAttribute("href", rurl); tag.setAttribute("title", "Release" + (r.release.date ? ", " + fmt(r.release.date) : "")); }
-      h.appendChild(tag);
-    }
-    body.appendChild(h);
-    if (r.description) body.appendChild(el("p", null, r.description));
-    var meta = [r.language, r.stars ? r.stars + (r.stars === 1 ? " star" : " stars") : "", r.pushed ? "updated " + fmt(r.pushed) : ""].filter(Boolean).join(", ");
-    if (meta) body.appendChild(el("p", "meta", meta));
+    var own = el("div", "own"), left = el("div");
+    var big = el("p", "big"); big.appendChild(document.createTextNode(OWNER + "/"));
+    var name = el(url ? "a" : "span", null); if (url) name.setAttribute("href", url);
+    name.appendChild(el("b", null, r.name)); big.appendChild(name);
+    left.appendChild(big);
+    if (r.description) left.appendChild(el("p", "desc", r.description));
+    var st = el("p", "stats");
+    if (r.pushed) st.appendChild(stat(0, "Updated " + fmt(r.pushed)));
+    st.appendChild(stat(1, num(r.issues) + (r.issues === 1 ? " Issue" : " Issues"), "Open issues and pull requests"));
+    st.appendChild(stat(2, num(r.stars) + (r.stars === 1 ? " Star" : " Stars")));
+    st.appendChild(stat(3, num(r.forks) + (r.forks === 1 ? " Fork" : " Forks")));
+    left.appendChild(st);
+    own.appendChild(left); own.appendChild(thumb(r));
+    li.appendChild(own);
+    var body = el("div", "card-body");
     var po = posts[String(r.name).toLowerCase()], purl = po && safeTg(po.url);
     if (po && purl && po.text) {
       var box = el("div", "post"), from = el("p", "from");
@@ -297,6 +339,11 @@
       body.appendChild(box);
     }
     var act = el("div", "actions");
+    if (r.release) {
+      var rurl = safeUrl(r.release.url), tag = el(rurl ? "a" : "span", "tag", r.release.name);
+      if (rurl) { tag.setAttribute("href", rurl); tag.setAttribute("title", "Release" + (r.release.date ? ", " + fmt(r.release.date) : "")); }
+      act.appendChild(tag);
+    }
     if (r.release && r.release.assets && safeUrl(r.release.url)) { var dl = el("a", "btn primary", "Download"); dl.setAttribute("href", r.release.url); act.appendChild(dl); }
     if (url) { var gh = el("a", "btn secondary", "GitHub"); gh.setAttribute("href", url); act.appendChild(gh); }
     body.appendChild(act);
@@ -347,7 +394,7 @@
       .then(function (all) {
         if (!Array.isArray(all)) throw new Error("unexpected answer");
         return all.filter(function (r) { return r && !r.fork && !r.archived && SKIP.indexOf(String(r.name).toLowerCase()) < 0; }).map(function (r) {
-          return { name: r.name, url: r.html_url, description: r.description, language: r.language, stars: r.stargazers_count, pushed: r.pushed_at, branch: r.default_branch };
+          return { name: r.name, url: r.html_url, description: r.description, stars: r.stargazers_count, forks: r.forks_count, issues: r.open_issues_count, pushed: r.pushed_at, branch: r.default_branch };
         });
       });
   }
